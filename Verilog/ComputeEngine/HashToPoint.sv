@@ -104,6 +104,7 @@ module HashToPoint (
             end 
             else begin
                 shake_start     <= 1'b0;
+                shake_absorb    <= 1'b0;
                 case (state)
                     ST_ABSORB: begin
                         if (message_valid) begin
@@ -246,6 +247,8 @@ module HashToPoint (
                             else begin
                                 coef_valid  <= 1'b0;
                             end
+                        end else begin
+                            coef_valid <= 1'b0;
                         end
                     end
                     default: begin
