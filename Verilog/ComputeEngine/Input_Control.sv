@@ -37,14 +37,15 @@ module Input_Control #(
     assign sig_first = 10'd5;
     assign sig_last = (N == 512)? 10'd83 : 10'd159;
     assign msg_first = (N == 512)? 10'd84 : 10'd160;
-    assign msg_last = (N == 512)? (10'd84 + (message_byte_length >> 3)) : (10'd160 + (message_byte_length >> 3));
+    assign msg_last = (message_byte_length == 10'd0) ? (msg_first - 10'd1) :
+                      (msg_first + ((message_byte_length - 10'd1) >> 3));
     assign pk_first = (N == 512)? (10'd85 + (message_byte_length >> 3)) : (10'd161 + (message_byte_length >> 3));
     assign pk_last = (N == 512)? (10'd197 + (message_byte_length >> 3)) : (10'd385 + (message_byte_length >> 3));
 
 
 
     assign htp_valid = axi_valid && (((10'd4 >= i_counter)) || ((i_counter >= msg_first) && (msg_last >= i_counter)));
-    assign decompress_valid = axi_valid && (i_counter >= sig_last);
+    assign decompress_valid = axi_valid && (i_counter >= sig_last) && !htp_valid;
 
     //For i_counter
     always_ff @(posedge clk or negedge rst_n) begin
